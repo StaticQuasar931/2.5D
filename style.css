@@ -8,7 +8,7 @@ svg{width:min(84vw,420px);margin:auto}.progress{transform:scaleX(var(--fraction,
 #hud,#touch{pointer-events:none;text-shadow:0 2px 6px #25142f}
 header,#menu,#meter,#hint,footer,#touch>*{position:absolute}
 header{left:24px;top:20px;display:flex;align-items:center;gap:16px}
-header h1{margin:0;text-transform:uppercase;font:italic 1000 32px system-ui;letter-spacing:-2px}
+strong{font:italic 1000 32px system-ui;letter-spacing:-2px}
 #meter,#hint,footer{left:50%;transform:translateX(-50%);text-align:center}
 #meter{top:28px}#hint{top:17%;color:#fff3ba}
 footer{bottom:20px;background:#18152fd9;border-radius:24px;padding:9px 22px;font-size:13px;white-space:nowrap}
@@ -16,7 +16,7 @@ footer{bottom:20px;background:#18152fd9;border-radius:24px;padding:9px 22px;font
 button{color:inherit;background:#302744cc;border:1px solid #ffdfbe50;border-radius:12px;font:inherit;padding:10px 16px;cursor:pointer;pointer-events:auto}
 button:hover,button:focus-visible{background:#994960}
 dialog{border:1px solid #ffc59f55;border-radius:20px;background:#1f1935f5;color:inherit;width:min(460px,94vw);padding:24px;touch-action:pan-y}
-dialog::backdrop{background:#17162c77}dialog h2{margin:0;font-size:2em;font-style:italic}
+dialog::backdrop{background:#17162c77}h1{margin:0;font-style:italic}
 #buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #buttons button:first-child{grid-column:span 2;background:#ffbc87;color:#261838}
 #touch{display:none}#stick,#stick i{border-radius:100%;background:#20183677;border:2px solid #fff7}
@@ -24,4 +24,3 @@ dialog::backdrop{background:#17162c77}dialog h2{margin:0;font-size:2em;font-styl
 #stick i{display:block;width:46px;height:46px;margin:36px;background:#fff6}
 #jump{right:96px;bottom:30px}#swing{right:14px;bottom:85px}#dive{right:112px;bottom:105px}
 @media(pointer:coarse),(max-width:780px){#touch{display:block}footer{display:none}#meter{top:76px}#hint{top:110px}dialog{font-size:13px;padding:14px}}
-.credit{font-size:13px;margin-bottom:0;color:#ebccd0}a{color:#ffcb91} @media(max-width:480px){header{left:12px;gap:9px}header h1{font-size:24px}}

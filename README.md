@@ -1,24 +1,12 @@
-# Duskline
+# 2.5D
 
-**[Play Duskline in your browser](https://staticquasar931.github.io/2.5D/)** · [Visit the original 2.5D by Earth to Jake](https://25d.earthtojake.com/)
+[Play 2.5D](https://staticquasar931.github.io/2.5D/) · [Original game by Earth to Jake](https://25d.earthtojake.com/)
 
-How far can you get on a single swing? Sprint off a rooftop, catch a line and release as you rise. Let go early to skim the next roof or hold a little longer to clear a tower.
+2.5D is a free browser game about swinging between rooftops. Sprint to the edge, jump, hold **E** to swing, then release on the upswing to launch yourself over the next building. If you come up short, push into the wall to climb.
 
-[![A red-scarfed runner swings above the sunset skyline in Duskline](duskline.jpg)](https://staticquasar931.github.io/2.5D/)
-
-Duskline is a free, single-player rooftop swinging game for anyone who loves the momentum of web-swinging in *Marvel’s Spider-Man: Miles Morales*. It’s an independent game with no Marvel affiliation. No account, installation or analytics.
-
-## Pick your route
-
-- **Studio** gives you the city to explore at your own pace. Try climbing a tower, diving off the edge and catching yourself in a swing.
-- **Summit** puts you on the clock. Press **V**, follow the arrow through five gold rings in order, then press **V** again to beat your time.
-
-## Your first swing
-
-Hold **W + Shift** to sprint. At the edge, tap **Space** and hold **E**. Release **E** on the upswing. If you come up short, keep moving into the wall to climb.
+Explore the city at your own pace in **Studio**, or press **V** to start **Summit**, a timed challenge through five gold rings. Follow the arrow to the next ring and press **V** to retry.
 
 ## Controls
-
 | Action | Controls |
 | --- | --- |
 | Move / sprint / walk | WASD / Shift / C |
@@ -32,16 +20,8 @@ Touch controls include a left stick, drag to look, and action buttons. Standard 
 
 ## Play offline
 
-[Download the ZIP](https://github.com/StaticQuasar931/2.5D/archive/refs/heads/main.zip), extract it and open `index.html` in a browser with WebGL 2 enabled. Keep the extracted files together.
+[Download the ZIP](https://github.com/StaticQuasar931/2.5D/archive/refs/heads/main.zip), extract it and open `index.html` in a browser that supports WebGL 2.
 
 ## Credits
 
-**[Earth to Jake’s original 2.5D](https://25d.earthtojake.com/)** inspired Duskline’s rooftop movement and controls. The loading illustration and base HTML come from that site. The gameplay and styling were built independently.
-
-The 3D renderer uses [Three.js](https://threejs.org/) under the [MIT license](THREE-LICENSE.txt).
-
-## Development
-
-The repository includes the playable bundle. To rebuild after editing `main.js`, install Node.js and run `npm install`, then `npm run build` in the repository folder. HTML and CSS changes need no build.
-
-The loading screen estimates remaining time from completed startup stages, including city generation, shader compilation and the first frame.
+[Earth to Jake’s original 2.5D](https://25d.earthtojake.com/) inspired this game and provided the loading artwork and base HTML. The gameplay and styling in this repository were implemented independently. The game uses [Three.js](https://threejs.org/) under the [MIT license](THREE-LICENSE.txt).

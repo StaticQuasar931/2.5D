@@ -1,10 +1,11 @@
+import {pixels as prepare} from '../../texture-cache.js'
 import * as THREE from 'three'
 import { rng } from '../batch.js'
 import { aerial } from '../../render/aerial.js'
 
 // The two fields of strokes slide past one another. Cut a bristle or two
 // out of each mark as it trails off.
-export function ripples() {
+function paintRipples() {
   const width = 512, height = 256, rand = rng(1934)
   const pixels = new Uint8Array(2 * width * height).fill(128)
   for (let i = 0; i < 8200; i++) {
@@ -27,6 +28,12 @@ export function ripples() {
       }
     }
   }
+  return pixels
+}
+
+export function ripples() {
+  const width=512,height=256
+  const pixels=prepare('ripples',width*height*2,paintRipples)
   const tex = new THREE.DataTexture(pixels, width, height, THREE.RGFormat)
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping
   tex.magFilter = THREE.LinearFilter

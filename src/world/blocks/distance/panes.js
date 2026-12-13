@@ -1,3 +1,4 @@
+import {pixels as prepare} from '../../../texture-cache.js'
 import { DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three'
 import { rng } from '../../batch.js'
 
@@ -6,7 +7,7 @@ export const pitch=[0,2.65,3.9,3.1,2.45,2.9,2.25,3.8,3.35,3.5,2,3.7]
 
 // Each bay stores the masonry, reflected skylight, and two independent sets of
 // lit rooms. Keep them separate through the mip chain for the long raking views.
-export function panes(low){
+function paintPanes(low){
   const roll=rng(71537), w=384, h=512
   const data=new Uint8ClampedArray(w*h*4*(low?1:SHOP))
   const pixels=low?new Uint8Array(w*h*SHOP):new Uint8Array(data.buffer)
@@ -139,6 +140,12 @@ export function panes(low){
       }
     }
   }
+  return pixels
+}
+
+export function panes(low){
+  const w=384,h=512
+  const pixels=prepare('panes',w*h*SHOP*(low?1:4),()=>paintPanes(low))
   const tex=new DataArrayTexture(pixels,low?w/2:w,low?h/2:h,SHOP)
   tex.wrapS=tex.wrapT=RepeatWrapping
   tex.magFilter=LinearFilter

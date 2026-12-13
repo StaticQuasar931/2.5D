@@ -1,9 +1,10 @@
+import {pixels as prepare} from '../texture-cache.js'
 import { DataTexture, LinearFilter } from 'three'
 
 // Pools of colour above the neighbourhoods. A lit street is narrow from
 // the pavement but fills the lower part of its canyon with reflected light.
 // Store the plan once and integrate it up to the visible wall in dust.frag.
-export function scatter(){
+function drawLight(){
   const n=448, span=5600
   const ink=new Uint8Array(n*n*4)
   let seed=9851023
@@ -51,6 +52,12 @@ export function scatter(){
     light(a,b,r*(along?1.27:.66),r*(along?.57:1.3),dye,.18+.74*rand())
     if(rand()<.39)light(a,b,along?93:25,along?23:166,dye,.62)
   }
+  return ink
+}
+
+export function scatter(){
+  const n=448
+  const ink=prepare('light',n*n*4,drawLight)
   const map=new DataTexture(ink,n,n)
   map.magFilter=map.minFilter=LinearFilter
   map.name='Street light on haze'

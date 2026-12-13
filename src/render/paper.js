@@ -1,9 +1,10 @@
+import {pixels as prepare} from '../texture-cache.js'
 import * as T from 'three'
 import {rng} from '../world/batch.js'
 
 // Four independent sets of scale marks in one sample. Every family has
 // a different direction, width distribution, drag and bristle count.
-export function paper(){
+function drawPaper(){
   const size=512,rand=rng(76128)
   const c=document.createElement('canvas')
   c.width=c.height=size
@@ -37,6 +38,12 @@ export function paper(){
     const pixels=g.getImageData(0,0,size,size).data
     for(let i=0;i<cells.length;i+=4)cells[i+chan]=pixels[i]
   }
+  return cells
+}
+
+export function paper(){
+  const size=512
+  const cells=prepare('paper',size*size*4,drawPaper)
   const map=new T.DataTexture(cells,size,size)
   map.generateMipmaps=true
   map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipMapLinearFilter

@@ -1,3 +1,4 @@
+import {pixels as prepare} from '../../texture-cache.js'
 // The four plates store ink, rooms already lit, rooms switched on at dusk,
 // and lamp colour. Mipmaps preserve the average light in distant windows.
 import * as THREE from 'three'
@@ -19,7 +20,7 @@ export function dice(seed){
   }
 }
 
-function windows(){
+function paintWindows(){
   const random=dice(35425), W=256, H=512, depth=cell.length
   const data=new Uint8Array(W*H*depth*4)
   let start
@@ -108,6 +109,12 @@ function windows(){
       }
     }
   }
+  return data
+}
+
+function windows(){
+  const W=256,H=512,depth=cell.length
+  const data=prepare('glass',W*H*depth*4,paintWindows)
   const panes=new THREE.DataArrayTexture(data,W,H,depth)
   panes.wrapS=panes.wrapT=THREE.RepeatWrapping
   panes.magFilter=THREE.LinearFilter

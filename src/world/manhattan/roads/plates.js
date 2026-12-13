@@ -1,9 +1,10 @@
+import {pixels as prepare} from '../../../texture-cache.js'
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three'
 import { rng } from '../../batch.js'
 
 // Twelve 128 px impressions, plus an independent continuous layer of
 // dragged aggregate and tar seams. The road material supplies the inks.
-export function plates(low) {
+function paintPlates(low) {
   const c=document.createElement('canvas')
   const scale=low?.5:1
   c.width=384*scale
@@ -301,7 +302,13 @@ export function plates(low) {
   }
   const scars=g.getImageData(0,0,c.width,c.height).data
   for(let i=0;i<pixels.length;i+=4)pixels[i+3]=scars[i]
-  const texture=new DataTexture(new Uint8Array(pixels.buffer),c.width,c.height)
+  return new Uint8Array(pixels.buffer)
+}
+
+export function plates(low) {
+  const width=low?192:384,height=low?256:512
+  const ink=prepare('roads',width*height*4,()=>paintPlates(low))
+  const texture=new DataTexture(ink,width,height)
   texture.magFilter=LinearFilter
   texture.minFilter=LinearMipmapLinearFilter
   texture.wrapT=texture.wrapS=RepeatWrapping

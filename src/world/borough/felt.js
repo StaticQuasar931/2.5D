@@ -1,9 +1,10 @@
+import {pixels as prepare} from '../../texture-cache.js'
 import {DataTexture,LinearFilter,LinearMipmapLinearFilter,RepeatWrapping} from 'three'
 import {rng} from '../batch.js'
 
 // A survey of forty-eight metres of roofing. R is the age of the felt,
 // G the depth of the rainwater, B the aluminium paint on the splices.
-export function felt(ctx) {
+function paintFelt(ctx) {
   const r=rng(754429), side=48
   const canvas=document.createElement('canvas')
   const n=canvas.width=canvas.height=ctx.low?256:512
@@ -85,6 +86,12 @@ export function felt(ctx) {
   // channels independent even on browsers using premultiplied canvases.
   const pixels=new Uint8Array(g.getImageData(0,0,n,n).data.buffer)
   for (let i=3;i<pixels.length;i+=4) pixels[i]=0
+  return pixels
+}
+
+export function felt(ctx) {
+  const n=ctx.low?256:512
+  const pixels=prepare('felt',n*n*4,()=>paintFelt(ctx))
   const plate=new DataTexture(pixels,n,n)
   plate.magFilter=LinearFilter
   plate.minFilter=LinearMipmapLinearFilter

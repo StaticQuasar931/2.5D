@@ -1,3 +1,5 @@
+import {closeCache} from './texture-cache.js'
+import {progress,stopTimer} from './loading-time.js'
 import {Texture} from 'three'
 import {load} from './load.js'
 import {makeStage} from './render/index.js'
@@ -11,7 +13,6 @@ import {study} from './study.js'
 
 const canvas=document.getElementById('scene')
 const screen=document.getElementById('dawn')
-const dial=document.getElementById('dawn-progress')
 const message=document.getElementById('dawn-message')
 const proof=__CAPTURE__&&new URLSearchParams(location.search).has('proof')
 let lost=false
@@ -19,32 +20,9 @@ const later=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()))
 const low=proof?new URLSearchParams(location.search).has('low'):
   matchMedia('(pointer:coarse)').matches||navigator.deviceMemory<=4
 
-const timing=document.getElementById('dawn-time')
-let started,secondsLeft
-function progress(value){
-  const v=Math.max(Number(dial.getAttribute('aria-valuenow')),Math.round(value*100))
-  dial.setAttribute('aria-valuenow',v)
-  dial.style.setProperty('--fraction',v/100)
-  // Estimate from measured stage progress, excluding page navigation time.
-  // Exclude the quick download milestones from the estimated build rate.
-  if(started===undefined)started={time:performance.now(),value:v}
-  const elapsed=(performance.now()-started.time)/1000
-  const completed=v-started.value
-  let label='Estimating…'
-  if(v===100)label='Ready'
-  else if(completed>=14 && elapsed>.45){
-    const remaining=elapsed*(100-v)/Math.max(1,completed-8)
-    secondsLeft=secondsLeft===undefined?remaining:.75*remaining+.25*secondsLeft
-    label='~'+Math.max(1,Math.round(secondsLeft))+'s left'
-  }
-  timing.textContent=v+'% · '+label
-  dial.setAttribute('aria-valuetext',v+'% · '+label)
-}
-
-function resetEstimate(){started=secondsLeft=undefined}
-document.addEventListener('visibilitychange',resetEstimate)
 function failed(reason){
-  document.removeEventListener('visibilitychange',resetEstimate)
+  closeCache()
+  stopTimer()
   screen.classList.remove('ready')
   screen.classList.add('error')
   message.textContent=reason
@@ -205,6 +183,7 @@ async function initialize(pending,pixels){
     if(n===1)await loading
     await checkpoint()
   })
+  closeCache()
   const {asset}=await loading
   progress(.72);await later()
   const game=play(ctx,asset)
@@ -239,7 +218,6 @@ async function initialize(pending,pixels){
   game.render(0,proof)
   if(lost)return
   progress(1)
-  document.removeEventListener('visibilitychange',resetEstimate)
   await later()
   if(proof){
     screen.hidden=true

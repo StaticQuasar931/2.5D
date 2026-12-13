@@ -1,3 +1,5 @@
+import {preload,cached,closeCache} from './texture-cache.js'
+import {progress,stopTimer} from './loading-time.js'
 import {loadPack} from './delivery.js'
 import Painter from './paint.worker.js?worker&inline'
 
@@ -18,12 +20,12 @@ function preparePixels(){
 }
 
 async function boot(){
-  const dial=document.getElementById('dawn-progress')
-  dial.setAttribute('aria-valuenow','2')
-  dial.style.setProperty('--fraction',.02)
-  document.getElementById('dawn-time').textContent='2% · Estimating…'
+  progress(.02)
   const module=import('./main.js')
-  const pixels=preparePixels()
+  const pixels=preload().then(()=>{
+    const hit=cached('weave',512*512*4*16)
+    return hit?{hit}:preparePixels()
+  })
   const pending={fraction:0}
   pending.file=loadPack(__SCENE_PARTS__,v=>{
     pending.fraction=v
@@ -36,6 +38,8 @@ async function boot(){
 }
 
 boot().catch(error=>{
+  closeCache()
+  stopTimer()
   console.error(error)
   const screen=document.getElementById('dawn')
   screen.classList.add('error')

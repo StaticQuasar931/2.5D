@@ -1,10 +1,11 @@
+import {pixels as prepare} from '../../texture-cache.js'
 import {DataTexture,LinearFilter,LinearMipmapLinearFilter,RepeatWrapping} from 'three'
 import {rng} from '../batch.js'
 import {atlas} from './atlas.js'
 
 // Four little printing plates. Rubbed asphalt, water, stray dry strokes
 // from the ends of the brush, and the broken seal around an old repair.
-function patches(n){
+function paintPatches(n){
   const c=document.createElement('canvas')
   c.width=c.height=n
   const ink=new Uint8Array(n*n*4)
@@ -90,6 +91,11 @@ function patches(n){
     const pixels=g.getImageData(0,0,n,n).data
     for(let i=0;i<pixels.length;i+=4)ink[i+k]=pixels[i]
   }
+  return ink
+}
+
+function patches(n){
+  const ink=prepare('wear',n*n*4,()=>paintPatches(n))
   const paint=new DataTexture(ink,n,n)
   paint.generateMipmaps=true
   paint.wrapS=paint.wrapT=RepeatWrapping

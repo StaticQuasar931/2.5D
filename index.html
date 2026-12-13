@@ -3,7 +3,39 @@
 
 <head>
   <meta charset="utf-8">
-  <title>2.5D</title>
+  <title>Duskline | Free Rooftop Swinging Game</title>
+  <meta name="description" content="Swing between rooftops, climb towers and dive through a sunset city. Explore freely or race through five rings in Summit. Play for free in your browser.">
+  <link rel="canonical" href="https://staticquasar931.github.io/2.5D/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Duskline | Free Rooftop Swinging Game">
+  <meta property="og:description" content="Swing between rooftops, climb towers and dive through a sunset city. Explore freely or race through five rings in Summit. Play for free in your browser.">
+  <meta property="og:url" content="https://staticquasar931.github.io/2.5D/">
+  <meta property="og:image" content="https://staticquasar931.github.io/2.5D/duskline.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A red-scarfed runner swings above the rooftops at sunset in Duskline.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Duskline | Free Rooftop Swinging Game">
+  <meta name="twitter:description" content="Swing between rooftops, climb towers and dive through a sunset city. Explore freely or race through five rings in Summit. Play for free in your browser.">
+  <meta name="twitter:image" content="https://staticquasar931.github.io/2.5D/duskline.jpg">
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Duskline",
+  "description": "Swing between rooftops, climb towers and dive through a sunset city. Explore freely or race through five rings in Summit. Play for free in your browser.",
+  "url": "https://staticquasar931.github.io/2.5D/",
+  "image": "https://staticquasar931.github.io/2.5D/duskline.jpg",
+  "gamePlatform": "Web browser",
+  "genre": [
+    "Action",
+    "Platformer"
+  ],
+  "playMode": "https://schema.org/SinglePlayer",
+  "isAccessibleForFree": true,
+  "isBasedOn": "https://25d.earthtojake.com/"
+}
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#18152f">
   <link rel="icon" href="data:,">
@@ -12,7 +44,7 @@
 </head>
 
 <body>
-  <canvas id="scene" aria-label="2.5D. Move with WASD, hold Shift to sprint, press Space to jump, hold E to swing, and press Escape for all controls."></canvas>
+  <canvas id="scene" aria-label="Duskline. Move with WASD, hold Shift to sprint, press Space to jump, hold E to swing, and press Escape for all controls."></canvas>
   <div id="dawn">
     <svg viewBox="0 0 256 112" id="dawn-progress" role="progressbar" aria-label="Loading the city" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <defs>
@@ -39,18 +71,18 @@
     </svg>
     <div id="dawn-message" role="status"></div>
     <button type="button" hidden>Try again</button>
-    <noscript>Enable JavaScript to play.</noscript>
+    <noscript>Duskline is a free rooftop swinging game. Enable JavaScript to explore the city or race through five rings in Summit. Inspired by <a href="https://25d.earthtojake.com/">2.5D by Earth to Jake</a>.</noscript>
   </div>
 <div id="hud">
- <header><strong>2.5D</strong><span id="place">STUDIO</span></header>
+ <header><h1>Duskline</h1><span id="place">STUDIO</span></header>
  <div id="meter"></div><div id="hint"></div>
  <footer>WASD &nbsp; Move　 Shift &nbsp; Sprint　 Space &nbsp; Jump　 E &nbsp; Swing　 Q &nbsp; Dive　 Esc &nbsp; Controls</footer>
 </div>
 <button id="menu" aria-label="Pause and controls">Ⅱ</button>
 <div id="touch"><div id="stick"><i></i></div><button id="jump">Jump</button><button id="swing">Swing</button><button id="dive">Dive</button></div>
-<dialog><h1>Paused</h1><p>WASD to move · Shift to run · C to walk<br>Space to jump · Hold E to swing · Q to dive<br>Drag or use arrows to look · Scroll to zoom · H hides tips</p>
+<dialog><h2>Paused</h2><p>WASD to move · Shift to run · C to walk<br>Space to jump · Hold E to swing · Q to dive<br>Drag or use arrows to look · Scroll to zoom · H hides tips</p>
 <p>Push into a wall to climb. Release your line on the upswing to fly. In Summit, pass through the rings in order.</p>
-<div id="buttons"></div></dialog>
+<div id="buttons"></div><p class="credit">Inspired by <a href="https://25d.earthtojake.com/" target="_blank" rel="noopener noreferrer">2.5D by Earth to Jake</a>. Loading artwork and base HTML from the original site.</p></dialog>
 <script>
 const dawn=document.querySelector('#dawn'),bar=document.querySelector('svg'),msg=document.querySelector('#dawn-message'),retry=dawn.querySelector('button'),start=performance.now();
 let pct=0,stage='Starting',failed=false;
@@ -71,5 +103,3 @@ report(0,stage)
 </script>
 <script defer src="game.js" fetchpriority="high"></script>
 </body></html>
-
-

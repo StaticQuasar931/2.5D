@@ -19,13 +19,32 @@ const later=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()))
 const low=proof?new URLSearchParams(location.search).has('low'):
   matchMedia('(pointer:coarse)').matches||navigator.deviceMemory<=4
 
+const timing=document.getElementById('dawn-time')
+let started,secondsLeft
 function progress(value){
   const v=Math.max(Number(dial.getAttribute('aria-valuenow')),Math.round(value*100))
   dial.setAttribute('aria-valuenow',v)
   dial.style.setProperty('--fraction',v/100)
+  // Estimate from measured stage progress, excluding page navigation time.
+  // Exclude the quick download milestones from the estimated build rate.
+  if(started===undefined)started={time:performance.now(),value:v}
+  const elapsed=(performance.now()-started.time)/1000
+  const completed=v-started.value
+  let label='Estimating…'
+  if(v===100)label='Ready'
+  else if(completed>=14 && elapsed>.45){
+    const remaining=elapsed*(100-v)/Math.max(1,completed-8)
+    secondsLeft=secondsLeft===undefined?remaining:.75*remaining+.25*secondsLeft
+    label='~'+Math.max(1,Math.round(secondsLeft))+'s left'
+  }
+  timing.textContent=v+'% · '+label
+  dial.setAttribute('aria-valuetext',v+'% · '+label)
 }
 
+function resetEstimate(){started=secondsLeft=undefined}
+document.addEventListener('visibilitychange',resetEstimate)
 function failed(reason){
+  document.removeEventListener('visibilitychange',resetEstimate)
   screen.classList.remove('ready')
   screen.classList.add('error')
   message.textContent=reason
@@ -151,14 +170,14 @@ function realtime(ctx,game){
   requestAnimationFrame(paint)
 }
 
-async function start(){
-  progress(.018)
+async function initialize(pending,pixels){
+  progress(.04)
   // Materials can compile while their paintings and the actor download.
   // Keep the same texture objects when the decoded images arrive.
   const sky=new Texture(),art={east:new Texture(),flight:new Texture()}
-  let downloaded=0,built=0,loadError
-  const loading=load(n=>{
-    downloaded=.2*n
+  let downloaded=0,built=.04,loadError
+  const loading=load(pending,n=>{
+    downloaded=.10*n
     progress(built+downloaded)
   },low,{sundown:sky,...art}).catch(error=>{loadError=error})
   async function checkpoint(){
@@ -166,22 +185,28 @@ async function start(){
     if(loadError)throw loadError
   }
   await checkpoint()
-  const ctx=makeStage(canvas,{sky,art,low})
+  const ctx=makeStage(canvas,{sky,art,low,preparedPixels:await pixels})
+  pixels=null
   const w=canvas.clientWidth,h=canvas.clientHeight
   const factor=proof?1:Math.min(devicePixelRatio,Math.sqrt((low?1100000:3110400)/(w*h)))
-  ctx.resize(w*factor,h*factor)
-  built=.06
+  // Allocate the hidden warm-up targets once. Restore the exact original
+  // playing size before the first visible frame, including on mobile.
+  const warm=proof?factor:Math.min(factor,160/Math.max(1,w,h))
+  ctx.resize(w*warm,h*warm)
+  built=.10
   progress(built+downloaded)
   await checkpoint()
   await city(ctx,async n=>{
-    built=.06+n*.60
+    // Early districts account for most of the measured city preparation.
+    const cityFraction=n<.35?n/.35*.71:.71+(n-.35)/.65*.29
+    built=.10+cityFraction*.46
     progress(built+downloaded)
     // The last checkpoint precedes source release and the shadow bake.
     if(n===1)await loading
     await checkpoint()
   })
   const {asset}=await loading
-  progress(.87);await later()
+  progress(.72);await later()
   const game=play(ctx,asset)
   ctx.shapes.length=0
   if(!proof)game.summit()
@@ -194,15 +219,15 @@ async function start(){
     const {camera}=ctx, q=camera.quaternion.clone()
     const spot=camera.position.clone(),pivot=game.motor.position
     const yAxis=pivot.clone().set(0,1,0)
-    const scale=Math.min(factor,320/Math.max(1,w,h))
-    ctx.resize(w*scale,h*scale)
+    progress(.77)
+    const warmProgress=[.86,.95,.98]
     for(const turn of [1,2,3]){
       const yaw=turn*Math.PI/2
       camera.position.copy(spot).sub(pivot).applyAxisAngle(yAxis,yaw).add(pivot)
       camera.quaternion.copy(q)
       camera.rotateOnWorldAxis(yAxis,yaw)
       game.render(0,true)
-      progress(.93+.017*turn)
+      progress(warmProgress[turn-1])
       await later()
     }
     camera.position.copy(spot)
@@ -214,6 +239,7 @@ async function start(){
   game.render(0,proof)
   if(lost)return
   progress(1)
+  document.removeEventListener('visibilitychange',resetEstimate)
   await later()
   if(proof){
     screen.hidden=true
@@ -224,8 +250,10 @@ async function start(){
   }
 }
 
-start().catch(error=>{
-  console.error(error)
-  failed(String(error).includes('WebGL')?
-    'This scene needs a browser with WebGL 2 enabled.':'The scene could not load.')
-})
+export function start(pending,pixels){
+  return initialize(pending,pixels).catch(error=>{
+    console.error(error)
+    failed(String(error).includes('WebGL')?
+      'This scene needs a browser with WebGL 2 enabled.':'The scene could not load.')
+  })
+}

@@ -1,7 +1,6 @@
 import {Texture,NoColorSpace} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'meshoptimizer/decoder'
-import {loadPack} from './delivery.js'
 
 async function painting(name,bytes,map=new Texture()){
   // ImageBitmap applies the UV flip at decode time. Sample the painting's
@@ -17,8 +16,12 @@ async function painting(name,bytes,map=new Texture()){
   return map
 }
 
-export async function load(progress=()=>{},low=false,targets={}){
-  const file=await loadPack(__SCENE_PARTS__,progress)
+export async function load(pending,progress,low=false,targets={}){
+  progress(pending.fraction)
+  pending.notify=progress
+  const file=await pending.file
+  pending.file=null
+  pending.notify=null
   const size=new DataView(file).getUint32(0,true)
   const {paintings,descriptor}=JSON.parse(new TextDecoder().decode(new Uint8Array(file,4,size)))
   let offset=4+size,finished=0

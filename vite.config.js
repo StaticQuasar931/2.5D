@@ -39,6 +39,11 @@ export default defineConfig(({command,mode})=>{
     build:{target:'es2022',outDir:'out/'+target,chunkSizeWarningLimit:6000},
     plugins:[{
       name:'scene-blocks',
+      // Fetch the large game module alongside the small startup module.
+      transformIndexHtml(html,{bundle}){
+        const game=Object.values(bundle).find(c=>c.type==='chunk'&&c.facadeModuleId?.endsWith('/src/main.js'))
+        if(game)return [{tag:'link',attrs:{rel:'modulepreload',href:'./'+game.fileName},injectTo:'head'}]
+      },
       writeBundle({dir:out}){
         mkdirSync(out+'/scene',{recursive:true})
         for(const {url,offset,length} of parts){

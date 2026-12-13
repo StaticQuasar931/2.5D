@@ -23,3 +23,10 @@ html,body{
 @keyframes sunrise {from{transform:translateY(38px)}}
 #dawn button{font:inherit;border:none;background:#ffce94;color:#18152f;cursor:pointer;padding:.34em 1em;margin:.8em}
 @media(prefers-reduced-motion:reduce){#dawn-progress .sun{animation:none}}
+
+/* Keep the original skyline centered independently of the numbers. */
+#dawn-time{
+  position:absolute;left:0;right:0;top:calc(50% + clamp(40px,5.25vw,71px));
+  text-align:center;color:#ffcc8d;font-size:15px;font-variant-numeric:tabular-nums
+}
+#dawn.error #dawn-time{display:none}

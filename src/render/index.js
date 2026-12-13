@@ -8,7 +8,7 @@ import {radiance} from './radiance.js'
 import {air} from './air.js'
 
 const prop=value=>({value})
-export function makeStage(canvas,{sky,art={},low=false,quality=1}){
+export function makeStage(canvas,{sky,art={},low=false,quality=1,preparedPixels}){
   const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:false,depth:false,powerPreference:'high-performance',
     reversedDepthBuffer:true})
   renderer.info.autoReset=false
@@ -28,7 +28,7 @@ export function makeStage(canvas,{sky,art={},low=false,quality=1}){
   const scene=new T.Scene(),ticks=[],shapes=[]
   const u={time:prop(0),night:prop(0),sun:prop(new T.Vector3(.26,.225,-.94).normalize()),
     focus:prop(4.65),wind:prop(.55),lit:prop(1),paint:prop(1),sunRay:prop(new T.Vector3()),
-    dusk:prop(0),vision:prop(0),weave:prop(swatches())}
+    dusk:prop(0),vision:prop(0),weave:prop(swatches(preparedPixels))}
   const ctx={canvas,renderer,scene,camera,low,u,art,quality,shapes,
     tick(fn){ticks.push(fn)},
     solid(x,y,z,w,h,d,{yaw=0,r=0,slope=0,tag='building',grip=true,roof=true,camera=true,player=true}={}){

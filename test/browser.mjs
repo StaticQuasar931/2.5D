@@ -15,7 +15,7 @@ if(help||positionals.length>1||touch&&minimal||local&&(edge||positionals.length)
   console.log(`Usage: node test/browser.mjs [--local | [URL] [--edge]] [--minimal | --touch]
 Default: http://127.0.0.1:4173/ serving out/build. Start npm run preview first.
 --local    Serve out/test on a temporary loopback port. Used by npm test.
---edge     Check a deployment of out/edge, with Cloudflare Web Analytics enabled.
+--edge     Check a deployment of out/edge, with analytics disabled.
 --minimal  One visit with keyboard gameplay, pause and reset. Skips the touch visit.
 --touch    One visit with portrait and landscape touch controls.
 Set CHROME to override Chromium. Screenshots go to out/shots/.`)
@@ -122,11 +122,8 @@ async function checkDelivery(page,main,responses){
   }
   assert.equal(responses.filter(r=>pathOf(r).endsWith('.mp3')).length,0,'Audio was fetched before opt-in')
   if(edge){
-    assert.equal(await page.locator('script[src^="https://static.cloudflareinsights.com/beacon.min.js"]').count(),1)
-    assert.equal(responses.filter(r=>isBeacon(new URL(r.url()))).length,1)
-    const posted=r=>pathOf(r)===rum && r.request().method()==='POST'
-    const report=responses.find(posted)||await page.waitForResponse(posted)
-    assert(report.ok(),'Analytics RUM returned HTTP '+report.status())
+    assert.equal(await page.locator('script[src^="https://static.cloudflareinsights.com/beacon.min.js"]').count(),0)
+    assert.equal(responses.filter(r=>isBeacon(new URL(r.url()))||[rum,'/play'].includes(pathOf(r))).length,0)
   }
   // Negative requests run outside the page so any failing page request is
   // still a test failure. Check one real URL from this exact release.
@@ -293,7 +290,7 @@ async function visit(touch){
     await screen(page)
     await checkAssets(responses)
     assert.deepEqual(errors,[])
-    log(mode,'passed',edge?'with automatic analytics':'locally','SHA-256',hashes.get(script))
+    log(mode,'passed',edge?'without analytics':'locally','SHA-256',hashes.get(script))
   }catch(error){
     console.error(mode,await page.evaluate(()=>({
       time:qa.time,eye:qa.eye,paint:qa.paint,night:qa.night,skyNight:qa.skyNight,focus:qa.focus,

@@ -7,7 +7,7 @@ import {play,beat} from './game/play.js'
 import {controls} from './game/controls.js'
 import {createSound} from './sound.js'
 import {study} from './study.js'
-import {playStats} from './game/stats.js'
+
 
 const canvas=document.getElementById('scene')
 const screen=document.getElementById('dawn')
@@ -41,7 +41,7 @@ screen.querySelector('button').onclick=()=>location.reload()
 
 function realtime(ctx,game){
   const sound=createSound()
-  const stats=playStats(sync)
+  const stats=null
   const {state}=game
   const ui=controls(canvas,{
     stats,

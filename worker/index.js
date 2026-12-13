@@ -1,5 +1,5 @@
 import {identity,agree,context} from '../src/delivery.js'
-import {activity} from './activity.js'
+
 
 // Scene blocks are only served to same-origin POSTs carrying an ephemeral
 // public key, encrypted per request. Each response is one bounded block.
@@ -30,7 +30,7 @@ async function scene(request,env,url){
 export default {
   async fetch(request,env){
     const url=new URL(request.url),path=url.pathname
-    if(path==='/play')return activity(request,env.PLAY)
+    if(path==='/play')return new Response(null,{status:404})
     const entry=path==='/'||path==='/index.html'
     if(/^\/scene\/[0-9a-f]{16}-\d+$/.test(path))return scene(request,env,url)
     const asset=/^\/assets\/[\w-]+\.(js|css|woff2?|mp3)$/.test(path)

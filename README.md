@@ -1,12 +1,14 @@
 # 2.5D
 
-**[Play it in your browser: 25d.earthtojake.com](https://25d.earthtojake.com/)**
+**[Play 2.5D](https://staticquasar931.github.io/2.5D/)** · [Direct game link](https://2-5d-staticquasar931.staticquasar931.workers.dev/)
+
+Original game by [Earth to Jake](https://25d.earthtojake.com/). This build uses [the author's official source](https://github.com/earthtojake/2.5d/tree/63b6f61dc763188418847ab95e6dc231be4a226a) under the [MIT license](LICENSE).
 
 An open-world, third-person web-swinging game in a painterly Brooklyn at dusk. Swing between towers, dive down avenues, climb walls, ride the trains, ferries and aerial tram, and race a 16-checkpoint challenge. The whole city is built in code and painted by custom shaders in Three.js.
 
-[![2.5D: leaping off a Brooklyn rooftop at sunset](docs/screenshot.jpg)](https://25d.earthtojake.com/)
+[![2.5D: leaping off a Brooklyn rooftop at sunset](docs/screenshot.jpg)](https://2-5d-staticquasar931.staticquasar931.workers.dev/)
 
-[![Swinging through the city](docs/preview.webp)](https://25d.earthtojake.com/)
+[![Swinging through the city](docs/preview.webp)](https://2-5d-staticquasar931.staticquasar931.workers.dev/)
 
 [Watch the 30-second trailer](https://x.com/earthtojake/status/2131870709098107222)
 
@@ -52,7 +54,7 @@ In the pause menu, use the D-pad to move, A to select and B to resume. The chall
 
 ## Build it yourself
 
-You need Node 24, npm, FFmpeg with `libmp3lame`, and a browser with hardware-accelerated WebGL 2. To build the character you also need Blender 5.2 and ImageMagick.
+You need Node 24, npm, FFmpeg with `libmp3lame`, and a browser with hardware-accelerated WebGL 2. To build the character you also need Blender 5.2 and the sharp package installed by npm ci.
 
 ```sh
 npm ci
@@ -64,7 +66,7 @@ The character model is not included in this repository. It is built from two fre
 
 ```sh
 ARCHIVES=/path/to/the/zips
-BLENDER=/path/to/blender   # Blender 5.2 with FBX import; ImageMagick's convert on PATH
+BLENDER=/path/to/blender   # Blender 5.2 with FBX import and Node.js on PATH
 mkdir -p out/scans
 "$BLENDER" -b -noaudio -t 4 --factory-startup --disable-autoexec --python-exit-code 1 \
   -P scripts/rig.py -- "$ARCHIVES" out/scans
@@ -117,19 +119,7 @@ npx wrangler login
 npm run deploy    # packs, builds out/edge, then runs wrangler deploy
 ```
 
-To use your own domain, uncomment `routes` in `wrangler.jsonc`. If you turn on Cloudflare Web Analytics for the site, `node test/browser.mjs https://your.domain/ --edge` checks the live deployment, including the analytics beacon.
-
-### Play counts
-
-The game can report anonymous session totals (active time, swings, jumps, distance and so on) to `/play` on first movement, every 30 seconds of play and when play stops. A random browser ID lasts 90 days, and the Worker hashes both IDs before storage. There are no positions, keystrokes or network addresses, and no read endpoint. Players can switch **Stats off** in the pause menu, and Do Not Track and Global Privacy Control turn reporting off automatically.
-
-Reporting is off unless you set it up:
-
-1. `npx wrangler d1 create 2-5d-play`, then uncomment `d1_databases` in `wrangler.jsonc` and paste the database ID.
-2. `npx wrangler d1 execute 2-5d-play --remote --file worker/play.sql`
-3. Deploy with your site's origin: `PLAY_ORIGIN=https://your.domain npm run deploy`
-
-Rows older than 90 days are pruned as new sessions arrive.
+The gh-pages branch opens the game on the Worker, which handles encrypted scene requests. The Worker rejects play reports, and the game does not generate tracking IDs. Run the browser tests with the --edge flag to check the live deployment without analytics.
 
 ## Layout
 

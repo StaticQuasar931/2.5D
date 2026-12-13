@@ -4,7 +4,7 @@ The walk cycle of the animated model is retargeted onto the rigged model.
 The archives are licensed by their publisher and are not part of this repository.
 
 blender -b -noaudio -t 4 --factory-startup --python-exit-code 1 -P scripts/rig.py -- ZIP_DIR OUTPUT_DIR
-Requires Blender 5.2 with the FBX importer and ImageMagick's convert.
+Requires Blender 5.2 with the FBX importer and Node.js with sharp.
 """
 from pathlib import Path
 import json
@@ -52,9 +52,7 @@ class GLB:
     def material(self, folder):
         for i, (key, size, quality) in enumerate([('dif',4096,92), ('norm',3072,94)]):
             path = next(folder.glob('*_'+key+'.jpg'))
-            data = subprocess.check_output(['convert', str(path), '-resize', str(size),
-                                            '-strip','-sampling-factor','4:4:4',
-                                            '-quality',str(quality),'jpg:-'])
+            data = subprocess.check_output(['node', str(Path(__file__).with_name('texture.mjs')), str(path), str(size), str(quality)])
             self.data['images'].append(dict(bufferView=self.view(data), mimeType='image/jpeg'))
             self.data['textures'].append(dict(source=i))
         self.data['materials'].append(dict(
